@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Browse Items · Campus Lost & Found{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1 class="mb-2">Lost something? Found something?</h1>
+    <p class="mb-3">Search active reports below, or post one in seconds.</p>
+    <span class="stat-pill">🔴 {{ lost_count }} Lost</span>
+    <span class="stat-pill">🟢 {{ found_count }} Found</span>
+    <span class="stat-pill">✅ {{ resolved_count }} Resolved</span>
+    {% if user.is_authenticated %}
+        <a href="{% url 'item_create' %}" class="btn btn-accent ms-2">+ Report an Item</a>
+    {% endif %}
+</div>
+
+<div class="search-panel">
+    <form method="get" class="row g-2">
+        <div class="col-md-6">{{ search_form.q }}</div>
+        <div class="col-md-3">{{ search_form.category }}</div>
+        <div class="col-md-2">{{ search_form.status }}</div>
+        <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Go</button></div>
+    </form>
+</div>
+
+<div class="row g-4">
+    {% for item in items %}
+        <div class="col-sm-6 col-lg-4">
+            <a href="{% url 'item_detail' item.pk %}" class="text-decoration-none text-dark">
+                <div class="card h-100">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" class="item-thumb" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="item-thumb d-flex align-items-center justify-content-center text-muted">
+                            No photo
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge {% if item.status == 'lost' %}badge-lost{% else %}badge-found{% endif %} mb-2">
+                            {{ item.get_status_display }}
+                        </span>
+                        <h5 class="card-title">{{ item.title }}</h5>
+                        <p class="card-text text-muted small mb-1">📍 {{ item.location }}</p>
+                        <p class="card-text text-muted small">📅 {{ item.date_reported }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No items match your search yet. Try different keywords, or be the first to post one!</div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

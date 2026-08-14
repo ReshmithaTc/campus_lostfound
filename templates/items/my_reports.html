@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}My Reports · Campus Lost & Found{% endblock %}
+{% block content %}
+<h2 class="mb-4">My Reports</h2>
+<div class="row g-4">
+    {% for item in items %}
+        <div class="col-sm-6 col-lg-4">
+            <a href="{% url 'item_detail' item.pk %}" class="text-decoration-none text-dark">
+                <div class="card h-100">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" class="item-thumb" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="item-thumb d-flex align-items-center justify-content-center text-muted">No photo</div>
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge {% if item.status == 'lost' %}badge-lost{% else %}badge-found{% endif %} mb-2">
+                            {{ item.get_status_display }}
+                        </span>
+                        {% if item.is_resolved %}<span class="badge badge-resolved mb-2">Resolved</span>{% endif %}
+                        <h5 class="card-title">{{ item.title }}</h5>
+                        <p class="card-text text-muted small">📍 {{ item.location }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="alert alert-info">You haven't reported anything yet.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}
